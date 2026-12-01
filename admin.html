@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#101010">
+  <title>FOGGY | Administration</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0c0d10;--panel:#15171c;--line:#292c33;--gold:#d5ad62;--muted:#a5a8b0;--red:#e46c6c;--green:#6bc79b}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f5;font:15px/1.5 Inter,Arial,sans-serif}
+    button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:11px 16px;font-weight:700}
+    .primary{background:var(--gold);color:#17130b}.secondary{background:#292c33;color:#fff}.danger{background:#8f343b;color:white}
+    .muted{color:var(--muted)}.wrap{max-width:1180px;margin:auto;padding:24px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line);padding:18px 24px}
+    .brand{font-weight:900;letter-spacing:2px}.brand span{color:var(--gold)}
+    h1{font-size:clamp(25px,4vw,36px);margin:25px 0 5px}h2{font-size:20px;margin:0 0 15px}
+    .panel,.release{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+    .login{max-width:430px;margin:9vh auto}.field{display:grid;gap:7px;margin:15px 0}
+    input,textarea,select{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);background:#0d0f13;color:white}
+    textarea{min-height:95px;resize:vertical}.hidden{display:none!important}
+    .notice{padding:12px;border-radius:9px;background:#252830;margin:14px 0}.error{color:#ff9292}.success{color:#80ddb0}
+    .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:20px 0}
+    .stats{color:var(--gold);font-weight:800}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:15px}
+    .release{min-width:0}.release img{width:100%;max-height:220px;object-fit:contain;background:#090a0c;border-radius:9px}
+    .release h3{margin:12px 0 4px}.tag{display:inline-block;background:#292c33;padding:4px 9px;border-radius:20px;font-size:12px;color:var(--gold)}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.actions button{flex:1}
+    .detail{margin-top:18px}.detail audio{width:100%;margin:10px 0}
+    .track{padding:12px 0;border-bottom:1px solid var(--line)}.track:last-child{border:0}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    footer{text-align:center;color:var(--muted);padding:30px 10px;font-size:12px}
+    @media(max-width:600px){.wrap{padding:15px}header{padding:15px}.two{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">FOGGY <span>ADMINISTRATION</span></div>
+  <button id="logoutBtn" class="secondary hidden">Sign out</button>
+</header>
+
+<main class="wrap">
+  <section id="loginView" class="panel login">
+    <h1>Administrator sign in</h1>
+    <p class="muted">Access the FOGGY release verification desk.</p>
+    <form id="loginForm">
+      <label class="field">Email
+        <input id="email" type="email" autocomplete="username" required>
+      </label>
+      <label class="field">Password
+        <input id="password" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="primary" type="submit" style="width:100%">Sign in</button>
+    </form>
+    <div id="loginMessage" class="notice hidden" role="status"></div>
+  </section>
+
+  <section id="dashboardView" class="hidden">
+    <h1>Release verification</h1>
+    <p class="muted">Review artist submissions before they become available on FOGGY.</p>
+    <div class="toolbar">
+      <span class="stats" id="pendingCount">0 pending releases</span>
+      <button id="refreshBtn" class="secondary">Refresh queue</button>
+    </div>
+    <div id="pageMessage" class="notice hidden" role="status"></div>
+    <div id="releaseList" class="grid"></div>
+    <section id="detailPanel" class="panel detail hidden"></section>
+  </section>
+</main>
+<footer>FOGGY · Administrator workspace</footer>
+<script src="/admin.js" defer></script>
+</body>
+</html>

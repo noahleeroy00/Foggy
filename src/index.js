@@ -6,6 +6,7 @@
 import { handleAuth, getCurrentUser } from "./auth.js";
 import { handleUploads } from "./uploads.js";
 import { handleArtistDashboard } from "./artists.js";
+import { handleAdmin } from "./admin.js";
 
 export { FoggyRealtime } from "./realtime.js";
 
@@ -89,6 +90,65 @@ async function getMusic(env) {
     }, 500);
   }
 }
+
+
+async function getPublicArtwork(env, releaseId) {
+  try {
+    const release = await env.DB.prepare(`
+      SELECT m.artwork_key
+      FROM music m
+      INNER JOIN artists a ON a.id = m.artist_id
+      WHERE m.id = ?
+        AND m.status = 'published'
+        AND a.status = 'active'
+      LIMIT 1
+    `).bind(releaseId).first();
+
+    if (!release?.artwork_key) {
+      return new Response("Artwork not found.", { status: 404 });
+    }
+
+    const object = await env.MUSIC_BUCKET.get(release.artwork_key);
+
+    if (!object) {
+      return new Response("Artwork not found.", { status: 404 });
+    }
+
+    const contentType = object.httpMetadata?.contentType ||
+      "application/octet-stream";
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ];
+
+    if (!allowedTypes.includes(contentType)) {
+      return new Response("Unsupported artwork format.", {
+        status: 415
+      });
+    }
+
+    return new Response(object.body, {
+      headers: {
+        "Content-Type": contentType,
+        "Content-Length": String(object.size),
+        "Cache-Control": "public, max-age=3600",
+        "X-Content-Type-Options": "nosniff",
+        "Content-Disposition": "inline"
+      }
+    });
+
+  } catch (error) {
+    console.error("FOGGY public artwork:", error);
+
+    return new Response("Unable to load artwork.", {
+      status: 500
+    });
+  }
+}
+
+
 async function getMusicCharts(env) {
   try {
     const result = await env.DB
@@ -190,12 +250,27 @@ if (path === "/api/health" && request.method === "GET") {
   return handleHealth(env);
 }
 
+// Public release artwork
+const artworkMatch = path.match(
+  /^\/api\/artwork\/([0-9a-f-]{36})$/i
+);
+
+if (artworkMatch && request.method === "GET") {
+  return getPublicArtwork(env, artworkMatch[1]);
+}
+
 // Authentication routes
 const authResponse = await handleAuth(request, env);
 
 if (authResponse) {
   return authResponse;
 }
+
+const adminResponse = await handleAdmin(request, env);
+if (adminResponse) {
+  return adminResponse;
+}
+
     const uploadResponse = await handleUploads(request, env);
 
 if (uploadResponse) {

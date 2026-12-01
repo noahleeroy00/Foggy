@@ -1427,3 +1427,377 @@ h2 {
     padding: 16px;
   }
 }
+
+
+/* =========================================
+   FOGGY ARTIST DASHBOARD
+   ========================================= */
+
+.artist-dashboard {
+  width: min(1120px, calc(100% - 40px));
+  margin: 55px auto 80px;
+  color: var(--text, #f5f2eb);
+}
+
+.artist-dashboard[hidden] {
+  display: none !important;
+}
+
+.artist-dashboard-header,
+.artist-panel-heading,
+.artist-tracks-heading,
+.artist-progress-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.artist-dashboard-header {
+  margin-bottom: 26px;
+}
+
+.artist-dashboard-header h2 {
+  margin: 5px 0;
+}
+
+.artist-dashboard-subtitle,
+.artist-profile-panel p,
+.artist-tracks-heading p {
+  color: var(--muted, #aaa);
+}
+
+.artist-profile-panel,
+.artist-dashboard-panel,
+.artist-stat {
+  background: var(--panel, #151515);
+  border: 1px solid rgba(200,155,60,.2);
+  border-radius: 8px;
+}
+
+.artist-profile-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px;
+  margin-bottom: 18px;
+}
+
+.artist-profile-panel h3 {
+  margin: 7px 0 4px;
+}
+
+.artist-profile-panel p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.artist-dashboard-label,
+.artist-stat span {
+  color: var(--muted, #aaa);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.artist-account-status {
+  color: #c89b3c;
+  border: 1px solid rgba(200,155,60,.4);
+  border-radius: 30px;
+  padding: 7px 12px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.artist-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.artist-stat {
+  padding: 20px;
+}
+
+.artist-stat strong {
+  display: block;
+  margin-top: 10px;
+  font-size: 25px;
+  overflow-wrap: anywhere;
+}
+
+.artist-dashboard-panel {
+  padding: 25px;
+  margin-top: 20px;
+}
+
+.artist-panel-heading {
+  margin-bottom: 22px;
+}
+
+.artist-panel-heading h3 {
+  margin: 5px 0 0;
+}
+
+.artist-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.artist-dashboard label {
+  display: grid;
+  gap: 8px;
+  color: var(--text, #eee);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.artist-dashboard input,
+.artist-dashboard select,
+.artist-dashboard textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  color: var(--text, #f5f2eb);
+  background: #0d0d0d;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 5px;
+  font: inherit;
+  font-size: 13px;
+}
+
+.artist-dashboard input:focus,
+.artist-dashboard select:focus,
+.artist-dashboard textarea:focus {
+  outline: 1px solid #c89b3c;
+  border-color: #c89b3c;
+}
+
+.artist-dashboard input[type="file"] {
+  padding: 9px;
+}
+
+.artist-full-field {
+  margin-top: 17px;
+}
+
+.artist-upload-field {
+  display: grid;
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.artist-upload-field small,
+.artist-tracks-heading p {
+  color: var(--muted, #aaa);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.artist-tracks-heading {
+  margin: 27px 0 14px;
+}
+
+.artist-tracks-heading h4 {
+  margin: 0 0 5px;
+}
+
+.artist-tracks-heading p {
+  margin: 0;
+}
+
+.artist-track-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 38px;
+  align-items: end;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  background: rgba(255,255,255,.025);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 6px;
+}
+
+.artist-remove-track {
+  width: 38px;
+  height: 42px;
+  color: #e5a2a2;
+  background: transparent;
+  border: 1px solid rgba(220,100,100,.35);
+  border-radius: 5px;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.artist-remove-track:disabled {
+  opacity: .25;
+  cursor: not-allowed;
+}
+
+.artist-upload-progress {
+  margin-top: 22px;
+  padding: 16px;
+  background: rgba(200,155,60,.06);
+  border: 1px solid rgba(200,155,60,.22);
+  border-radius: 6px;
+}
+
+.artist-progress-heading {
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+.artist-progress-heading strong {
+  color: #c89b3c;
+}
+
+.artist-progress-track {
+  height: 7px;
+  overflow: hidden;
+  background: rgba(255,255,255,.1);
+  border-radius: 20px;
+}
+
+.artist-progress-track div {
+  width: 0;
+  height: 100%;
+  background: #c89b3c;
+  transition: width .15s linear;
+}
+
+.artist-form-message {
+  min-height: 20px;
+  margin: 15px 0;
+  color: #c89b3c;
+  font-size: 12px;
+}
+
+.artist-form-message.error {
+  color: #e28b8b;
+}
+
+.artist-submit-release {
+  width: 100%;
+  margin-top: 5px;
+}
+
+.artist-submit-release:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+.artist-release-list {
+  display: grid;
+  gap: 12px;
+}
+
+.artist-release-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 17px;
+  background: rgba(255,255,255,.025);
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 6px;
+}
+
+.artist-release-item h4 {
+  margin: 0 0 6px;
+}
+
+.artist-release-item p {
+  margin: 4px 0;
+  color: var(--muted, #aaa);
+  font-size: 11px;
+}
+
+.artist-release-numbers {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.artist-release-numbers strong {
+  display: block;
+  color: #c89b3c;
+}
+
+.artist-release-status {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 5px 8px;
+  border: 1px solid rgba(200,155,60,.3);
+  border-radius: 20px;
+  color: #c89b3c;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.artist-empty-releases {
+  padding: 22px 0;
+  color: var(--muted, #aaa);
+  text-align: center;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .artist-dashboard {
+    width: calc(100% - 28px);
+    margin-top: 35px;
+  }
+
+  .artist-dashboard-header,
+  .artist-panel-heading {
+    align-items: flex-start;
+  }
+
+  .artist-dashboard-header {
+    flex-direction: column;
+  }
+
+  .artist-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .artist-stat {
+    padding: 16px;
+  }
+
+  .artist-stat strong {
+    font-size: 22px;
+  }
+
+  .artist-dashboard-panel {
+    padding: 17px;
+  }
+
+  .artist-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .artist-track-row {
+    grid-template-columns: 1fr;
+  }
+
+  .artist-remove-track {
+    width: 100%;
+  }
+
+  .artist-tracks-heading {
+    align-items: flex-start;
+  }
+
+  .artist-release-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .artist-release-numbers {
+    text-align: left;
+  }
+}

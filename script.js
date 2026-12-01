@@ -186,7 +186,7 @@ async function apiRequest(endpoint, options = {}) {
 
   if (!response.ok) {
     throw new Error(
-      data.message ||
+      data.message || data.error ||
       "The request could not be completed."
     );
   }
@@ -825,6 +825,7 @@ if (signInButton) {
 
       state.currentUser = null;
       updateAccountNavigation();
+      artistHideDashboard();
 
       showInfo("Signed out", "You have successfully signed out of FOGGY.");
     } catch (error) {
@@ -1059,9 +1060,12 @@ if (elements.artistForm) {
       });
 
       if (result.user) {
-  state.currentUser = result.user;
-  updateAccountNavigation();
+        state.currentUser = result.user;
+        updateAccountNavigation();
       }
+
+      closeModal(elements.artistModal);
+      await loadCurrentUser();
 
       setMessage(
         elements.artistMessage,
@@ -1203,25 +1207,23 @@ if (yearElement) {
 async function loadCurrentUser() {
   try {
     const result = await apiRequest("/auth/me");
-
     state.currentUser = result.user || null;
     updateAccountNavigation();
 
-    console.log("FOGGY session restored:", {
-      email: state.currentUser?.email,
-      role: state.currentUser?.role
-    });
+    if (state.currentUser?.role === "artist") {
+      await artistShowDashboard();
+    } else {
+      artistHideDashboard();
+    }
 
     return state.currentUser;
-
   } catch (error) {
     state.currentUser = null;
     updateAccountNavigation();
-
+    artistHideDashboard();
     if (error.message !== "Not authenticated.") {
       console.error("FOGGY session check failed:", error.message);
     }
-
     return null;
   }
 }

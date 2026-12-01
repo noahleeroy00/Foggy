@@ -6,3 +6,17 @@ artist-cookies.txt
 # Local backups - never commit
 backups/
 FOGGY-BACKUP-*.zip
+
+.dev.vars
+
+# Local credentials and generated files
+.env
+.env.*
+!.env.example
+.wrangler/
+node_modules/
+*.before-*
+*.diagnostic-backup
+*.zip
+*.tar.gz
+*.log

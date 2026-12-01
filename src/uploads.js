@@ -212,12 +212,8 @@ async function uploadPart(request, env, user, id, partNumber) {
     partNumber
   );
 
-  const declaredSize = Number(request.headers.get("Content-Length"));
-
   if (
     expectedSize === null ||
-    !Number.isSafeInteger(declaredSize) ||
-    declaredSize !== expectedSize ||
     !request.body
   ) {
     return json({

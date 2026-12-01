@@ -1,13 +1,19 @@
+.git/
+.wrangler/
+node_modules/
 src/
 migrations/
-node_modules/
-.wrangler/
-.git/
+backups/
+.dev.vars
+cookies.txt
+artist-cookies.txt
+*.before-*
+*.diagnostic-backup
+*.zip
+*.tar.gz
+*.sql
+*.log
 wrangler.jsonc
 package.json
 package-lock.json
-README.md
-.assetsignore
-# Local backups - never publish as website assets
-backups/
-FOGGY-BACKUP-*.zip
+.gitignore

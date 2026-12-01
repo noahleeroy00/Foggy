@@ -433,6 +433,127 @@
 
   </section>
 
+
+  <!-- ARTIST DASHBOARD -->
+  <section id="artistDashboard" class="artist-dashboard" hidden>
+    <div class="artist-dashboard-header">
+      <div>
+        <p class="eyebrow">FOGGY ARTIST PORTAL</p>
+        <h2>Artist dashboard</h2>
+        <p class="artist-dashboard-subtitle">Manage your music, releases and earnings.</p>
+      </div>
+      <span id="artistDashboardStatus" class="artist-account-status">Artist account</span>
+    </div>
+
+    <div class="artist-profile-panel">
+      <span class="artist-dashboard-label">SIGNED IN AS</span>
+      <h3 id="artistDashboardName">Artist</h3>
+      <p id="artistDashboardEmail"></p>
+      <p id="artistDashboardBio"></p>
+    </div>
+
+    <div class="artist-stats-grid">
+      <div class="artist-stat">
+        <span>Total releases</span>
+        <strong id="artistTotalReleases">0</strong>
+      </div>
+      <div class="artist-stat">
+        <span>Total sales</span>
+        <strong id="artistTotalSales">0</strong>
+      </div>
+      <div class="artist-stat">
+        <span>Total earnings</span>
+        <strong id="artistTotalEarnings">R0.00</strong>
+      </div>
+    </div>
+
+    <div class="artist-dashboard-panel">
+      <div class="artist-panel-heading">
+        <div>
+          <h3>Submit new music</h3>
+          <p>Upload your artwork and WAV audio files for verification.</p>
+        </div>
+      </div>
+
+      <form id="artistReleaseForm">
+        <div class="artist-form-grid">
+          <label>
+            Release title
+            <input name="title" type="text" maxlength="120" required placeholder="Enter release title">
+          </label>
+
+          <label>
+            Release type
+            <select name="type" id="artistReleaseType" required>
+              <option value="single">Single</option>
+              <option value="album">Album</option>
+            </select>
+          </label>
+
+          <label>
+            Genre
+            <input name="genre" type="text" maxlength="80" placeholder="e.g. Hip-hop">
+          </label>
+
+          <label>
+            Price (ZAR)
+            <input name="price" type="number" min="0" step="0.01" value="0" required>
+          </label>
+
+          <label class="artist-full-field">
+            Description
+            <textarea name="description" maxlength="2000" rows="3" placeholder="Tell listeners about this release"></textarea>
+          </label>
+
+          <label class="artist-upload-field artist-full-field">
+            Cover artwork
+            <input name="artwork" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required>
+            <small>JPEG, PNG or WebP. Maximum 20 MB.</small>
+          </label>
+        </div>
+
+        <div class="artist-tracks-heading">
+          <div>
+            <h4>Audio tracks</h4>
+            <p>Upload WAV files. Albums can contain multiple tracks.</p>
+          </div>
+          <button type="button" id="artistAddTrack" class="artist-remove-track">+ Add track</button>
+        </div>
+
+        <div id="artistTrackRows"></div>
+
+        <div id="artistUploadProgress" class="artist-upload-progress" hidden>
+          <div class="artist-progress-heading">
+            <span id="artistProgressLabel">Preparing upload...</span>
+            <strong id="artistProgressPercent">0%</strong>
+          </div>
+          <div class="artist-progress-track">
+            <div id="artistProgressBar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <p id="artistDashboardMessage" class="artist-form-message" role="status"></p>
+
+        <button type="submit" id="artistSubmitRelease" class="artist-submit-release">
+          Submit release for verification
+        </button>
+      </form>
+    </div>
+
+    <div class="artist-dashboard-panel">
+      <div class="artist-panel-heading">
+        <div>
+          <h3>Your releases</h3>
+          <p>Track verification, sales and earnings.</p>
+        </div>
+        <button type="button" id="artistRefreshDashboard" class="artist-remove-track">Refresh</button>
+      </div>
+      <div id="artistReleasesList" class="artist-release-list">
+        <p class="artist-empty-releases">Loading your releases...</p>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 
@@ -693,6 +814,7 @@
 <!-- APPLICATION SCRIPT -->
 
 <script src="script.js" defer></script>
+<script src="artist-dashboard.js" defer></script>
 
 </body>
 </html>

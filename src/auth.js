@@ -635,7 +635,7 @@ async function bootstrapAdmin(request, env) {
     });
 
   } catch (error) {
-    console.error("FOGGY admin bootstrap:", error?.name);
+    console.error("FOGGY admin bootstrap:", error?.name, error?.message);
 
     return json({
       success: false,

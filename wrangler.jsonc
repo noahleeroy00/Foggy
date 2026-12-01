@@ -3,7 +3,7 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "foggy",
   "main": "src/index.js",
-  "compatibility_date": "2026-11-20",
+  "compatibility_date": "2026-09-18",
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
