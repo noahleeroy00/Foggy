@@ -27,6 +27,7 @@ const FOGGY_CONFIG = {
 
 const elements = {
   grid: document.getElementById("musicGrid"),
+  genreFilters: document.getElementById("genreFilters"),
   singlesGrid: document.getElementById("singlesGrid"),
   albumsGrid: document.getElementById("albumsGrid"),
 
@@ -62,6 +63,7 @@ const elements = {
 const state = {
   music: [],
   filter: "all",
+  genre: "all",
   search: "",
   loading: false,
   catalogConnected: false,
@@ -415,6 +417,84 @@ function setupSalesChartButtons() {
 
 
 /* =========================================
+   DYNAMIC PUBLISHED GENRE FILTERS
+   ========================================= */
+
+function renderGenreFilters() {
+  const container = elements.genreFilters;
+  if (!container) return;
+
+  const genres = new Map();
+
+  state.music.forEach(item => {
+    const genre = safeText(item.genre).trim();
+
+    if (genre) {
+      const key = genre.toLowerCase();
+
+      if (!genres.has(key)) {
+        genres.set(key, genre);
+      }
+    }
+  });
+
+  const availableGenres = [...genres.values()]
+    .sort((a, b) => a.localeCompare(b));
+
+  if (
+    state.genre !== "all" &&
+    !availableGenres.some(
+      genre => genre.toLowerCase() === state.genre.toLowerCase()
+    )
+  ) {
+    state.genre = "all";
+  }
+
+  const fragment = document.createDocumentFragment();
+
+  const options = [
+    { value: "all", label: "All genres" },
+    ...availableGenres.map(genre => ({
+      value: genre,
+      label: genre
+    }))
+  ];
+
+  options.forEach(option => {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "genre-chip";
+    button.textContent = option.label;
+    button.dataset.genre = option.value;
+
+    const active =
+      option.value.toLowerCase() === state.genre.toLowerCase();
+
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+
+    fragment.appendChild(button);
+  });
+
+  container.replaceChildren(fragment);
+
+  if (container.dataset.bound !== "true") {
+    container.addEventListener("click", event => {
+      const button = event.target.closest("[data-genre]");
+
+      if (!button || !container.contains(button)) return;
+
+      state.genre = button.dataset.genre;
+
+      renderMusic();
+    });
+
+    container.dataset.bound = "true";
+  }
+}
+
+/* =========================================
    MUSIC FILTERING
    ========================================= */
 
@@ -442,7 +522,12 @@ function getFilteredMusic(filter = "all") {
     const matchesSearch =
       searchableText.includes(query);
 
-    return matchesType && matchesSearch;
+    const matchesGenre =
+      state.genre === "all" ||
+      safeText(item.genre).trim().toLowerCase() ===
+        state.genre.toLowerCase();
+
+    return matchesType && matchesSearch && matchesGenre;
 
   });
 
@@ -588,53 +673,28 @@ function renderGrid(container, music) {
 
 
 function renderMusic() {
+  renderGenreFilters();
 
-  const allMusic = getFilteredMusic("all");
-
+  const allMusic = getFilteredMusic(state.filter);
   const singles = getFilteredMusic("single");
-
   const albums = getFilteredMusic("album");
 
-
-  renderGrid(
-    elements.grid,
-    allMusic
-  );
-
-
-  renderGrid(
-    elements.singlesGrid,
-    singles
-  );
-
-
-  renderGrid(
-    elements.albumsGrid,
-    albums
-  );
-
+  renderGrid(elements.grid, allMusic);
+  renderGrid(elements.singlesGrid, singles);
+  renderGrid(elements.albumsGrid, albums);
 
   if (elements.empty) {
-
-    elements.empty.hidden =
-      allMusic.length !== 0;
+    elements.empty.hidden = allMusic.length !== 0;
 
     if (!state.catalogConnected) {
-
       elements.empty.textContent =
         "The FOGGY music catalogue is not connected yet. Published music will appear here once the backend is ready.";
-
     } else {
-
       elements.empty.textContent =
         "No music matches your search yet.";
-
     }
-
   }
-
 }
-
 
 /* =========================================
    MUSIC FILTER BUTTONS
@@ -1129,44 +1189,40 @@ if (infoOkay) {
 
 
 /* =========================================
-   MOBILE NAVIGATION
+   FOGGY SIDEBAR NAVIGATION
    ========================================= */
 
-if (elements.menu && elements.menuToggle) {
+const foggySidebar = document.getElementById("foggySidebar");
+const sidebarLibraryButton = document.getElementById("sidebarLibraryButton");
+const sidebarSignInButton = document.getElementById("sidebarSignInButton");
 
-  elements.menu.id = "mainNavigation";
-
-  elements.menuToggle.addEventListener("click", () => {
-
-    const isOpen =
-      elements.menu.classList.toggle("open");
-
-    elements.menuToggle.setAttribute(
-      "aria-expanded",
-      String(isOpen)
-    );
-
+if (sidebarLibraryButton) {
+  sidebarLibraryButton.addEventListener("click", () => {
+    document.getElementById("libraryButton")?.click();
   });
-
-
-  elements.menu.querySelectorAll("a")
-    .forEach(link => {
-
-      link.addEventListener("click", () => {
-
-        elements.menu.classList.remove("open");
-
-        elements.menuToggle.setAttribute(
-          "aria-expanded",
-          "false"
-        );
-
-      });
-
-    });
-
 }
 
+if (sidebarSignInButton) {
+  sidebarSignInButton.addEventListener("click", () => {
+    document.getElementById("signInButton")?.click();
+  });
+}
+
+if (foggySidebar && elements.menuToggle) {
+  elements.menuToggle.setAttribute("aria-controls", "foggySidebar");
+
+  elements.menuToggle.addEventListener("click", () => {
+    const isOpen = document.body.classList.toggle("sidebar-open");
+    elements.menuToggle.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  foggySidebar.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => {
+      document.body.classList.remove("sidebar-open");
+      elements.menuToggle.setAttribute("aria-expanded", "false");
+    });
+  });
+}
 
 /* =========================================
    MODAL BACKDROP CLOSING

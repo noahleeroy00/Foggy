@@ -1801,3 +1801,254 @@ h2 {
     text-align: left;
   }
 }
+
+
+/* FOGGY public sharing controls */
+.artist-share-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 10px 16px;
+  color: #c89b3c;
+  background: transparent;
+  border: 1px solid rgba(200,155,60,.55);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.artist-share-button:hover {
+  color: #111;
+  background: #c89b3c;
+}
+
+.artist-release-card .artist-share-button {
+  margin-top: 12px;
+}
+
+/* =========================================
+   FOGGY DYNAMIC GENRE FILTERS
+   ========================================= */
+
+.genre-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin: 17px 0 25px;
+}
+
+.genre-chip {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  padding: 8px 15px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+
+.genre-chip:hover,
+.genre-chip.active {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+
+.genre-chip:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+
+/* FOGGY — BLACK KHADI SIDEBAR LAYOUT */
+
+:root {
+  --ink: #10120f;
+  --paper: #f4f2ec;
+  --muted: #77766f;
+  --line: #dedbd3;
+  --accent: #d8bd83;
+}
+
+body {
+  background: var(--paper);
+}
+
+.bk-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 1100;
+  width: 245px;
+  padding: 30px 21px 22px;
+  display: flex;
+  flex-direction: column;
+  background: #10120f;
+  color: #f4f2ec;
+}
+
+.bk-sidebar-brand {
+  margin: 0 0 52px 8px;
+  color: #f4f2ec;
+  font: 700 30px "Space Grotesk", sans-serif;
+  letter-spacing: -1.8px;
+  text-decoration: none;
+}
+
+.bk-sidebar-brand span {
+  color: var(--accent);
+}
+
+.bk-sidebar-label {
+  margin: 0 0 13px 9px;
+  color: #85857e;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.bk-sidebar-nav {
+  display: grid;
+  gap: 6px;
+}
+
+.bk-sidebar-nav a,
+.bk-sidebar-bottom a,
+.bk-sidebar-bottom button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  padding: 13px 11px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #d1d0c9;
+  text-align: left;
+  text-decoration: none;
+  font: 500 13px "DM Sans", sans-serif;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+
+.bk-sidebar-nav a span {
+  width: 17px;
+  color: var(--accent);
+  font-size: 16px;
+  text-align: center;
+}
+
+.bk-sidebar-nav a:hover,
+.bk-sidebar-bottom a:hover,
+.bk-sidebar-bottom button:hover {
+  background: #22241f;
+  color: #fff;
+}
+
+.bk-sidebar-bottom {
+  display: grid;
+  gap: 5px;
+  margin-top: auto;
+}
+
+.bk-sidebar-tagline {
+  margin: 20px 0 0 9px;
+  color: #85857e;
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+
+.topbar {
+  padding-left: 4%;
+  padding-right: 4%;
+}
+
+.topbar .desktop-nav,
+.topbar .menu-toggle {
+  display: none !important;
+}
+
+.topbar .brand span {
+  color: var(--accent);
+}
+
+.footer {
+  margin-left: 245px;
+}
+
+@media (max-width: 900px) {
+  .bk-sidebar {
+    width: 220px;
+  }
+
+  .footer {
+    margin-left: 220px;
+  }
+}
+
+@media (max-width: 700px) {
+  .bk-sidebar {
+    width: 270px;
+    max-width: 85vw;
+    transform: translateX(-105%);
+    transition: transform .25s ease;
+    box-shadow: 12px 0 35px rgba(0,0,0,.18);
+  }
+
+  body.sidebar-open .bk-sidebar {
+    transform: translateX(0);
+  }
+
+  body.sidebar-open::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1090;
+    background: rgba(0,0,0,.42);
+  }
+
+  .footer {
+    margin-left: 0;
+  }
+
+  .topbar {
+    height: 66px;
+    padding: 0 5%;
+  }
+
+  .topbar .menu-toggle {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1200;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bk-sidebar {
+    transition: none;
+  }
+}
+
+
+/* FINAL FOGGY PAGE ALIGNMENT */
+.bk-main {
+  min-height: 100vh;
+  margin-left: 245px;
+  min-width: 0;
+}
+.bk-main .footer {
+  margin-left: 0;
+}
+@media (max-width: 900px) and (min-width: 701px) {
+  .bk-main { margin-left: 220px; }
+}
+@media (max-width: 700px) {
+  .bk-main { margin-left: 0; }
+}

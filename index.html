@@ -34,6 +34,30 @@
 
 
 
+
+<aside class="bk-sidebar" id="foggySidebar" aria-label="FOGGY navigation">
+  <a class="bk-sidebar-brand" href="#home">FOGGY<span>.</span></a>
+
+  <p class="bk-sidebar-label">MENU</p>
+  <nav class="bk-sidebar-nav" aria-label="Main menu">
+    <a href="#home"><span>⌂</span> Home</a>
+    <a href="#discover"><span>⌕</span> Discover</a>
+    <a href="#charts"><span>▤</span> Charts</a>
+    <a href="#singles"><span>♫</span> Singles</a>
+    <a href="#albums"><span>▣</span> Albums</a>
+    <a href="#artists"><span>◈</span> For Artists</a>
+  </nav>
+
+  <div class="bk-sidebar-bottom">
+    <p class="bk-sidebar-label">YOUR SPACE</p>
+    <button type="button" id="sidebarLibraryButton">My Library</button>
+    <button type="button" id="sidebarSignInButton">Sign in</button>
+    <a href="#artistDashboard">Artist Dashboard</a>
+    <p class="bk-sidebar-tagline">INDEPENDENT MUSIC. DIRECT CONNECTION.</p>
+  </div>
+</aside>
+
+<div class="bk-main">
 <header class="topbar">
 
   <a class="brand" href="#" aria-label="FOGGY home">
@@ -82,7 +106,7 @@
 
   <!-- HERO -->
 
-  <section class="hero">
+  <section class="hero" id="home">
 
     <div class="hero-copy">
 
@@ -234,6 +258,13 @@
 
     </div>
 
+
+    <!-- DYNAMIC PUBLISHED GENRE FILTERS -->
+    <div
+      class="genre-filter-row"
+      id="genreFilters"
+      aria-label="Filter music by genre"
+    ></div>
 
     <!-- Real published music will be loaded here -->
 
@@ -450,6 +481,7 @@
       <h3 id="artistDashboardName">Artist</h3>
       <p id="artistDashboardEmail"></p>
       <p id="artistDashboardBio"></p>
+      <button type="button" class="artist-share-button" onclick="artistShareProfile()">Share public profile</button>
     </div>
 
     <div class="artist-stats-grid">
@@ -466,6 +498,29 @@
         <strong id="artistTotalEarnings">R0.00</strong>
       </div>
     </div>
+
+    <section id="artistWallet" class="artist-dashboard-panel" aria-labelledby="artistWalletTitle">
+      <div class="artist-panel-heading">
+        <div>
+          <h3 id="artistWalletTitle">Your FOGGY Wallet</h3>
+          <p>Your artist earnings and withdrawal availability.</p>
+        </div>
+        <button type="button" id="artistWalletRefresh" class="artist-remove-track">Refresh wallet</button>
+      </div>
+      <p id="artistWalletMessage" role="status" aria-live="polite">Loading wallet...</p>
+      <div class="artist-stats-grid">
+        <div class="artist-stat"><span>Lifetime balance</span><strong id="walletLifetime">R0.00</strong></div>
+        <div class="artist-stat"><span>Available balance</span><strong id="walletAvailable">R0.00</strong></div>
+        <div class="artist-stat"><span>Pending clearance</span><strong id="walletPending">R0.00</strong></div>
+        <div class="artist-stat"><span>Held funds</span><strong id="walletHeld">R0.00</strong></div>
+        <div class="artist-stat"><span>Reserved withdrawals</span><strong id="walletReserved">R0.00</strong></div>
+      </div>
+      <p class="artist-dashboard-subtitle">Minimum withdrawal: R50.00. Withdrawals and payment processing are not yet enabled.</p>
+      <h4>Recent wallet activity</h4>
+      <div id="artistWalletLedger" class="artist-release-list">
+        <p>Loading transactions...</p>
+      </div>
+    </section>
 
     <div class="artist-dashboard-panel">
       <div class="artist-panel-heading">
@@ -574,6 +629,7 @@
   </span>
 
 </footer>
+</div>
 
 
 
