@@ -4,6 +4,9 @@
   "name": "foggy",
   "main": "src/index.js",
   "compatibility_date": "2026-09-18",
+"vars": {
+  "FOGGY_PAYMENT_MODE": "test"
+},
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
@@ -11,7 +14,10 @@
       "/api/*",
       "/ws",
       "/ws/*",
-      "/admin.html"
+      "/admin.html",
+      "/artist/*",
+      "/music/*",
+      "/album/*"
     ]
   },
   "d1_databases": [

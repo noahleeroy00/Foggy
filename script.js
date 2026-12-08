@@ -27,7 +27,6 @@ const FOGGY_CONFIG = {
 
 const elements = {
   grid: document.getElementById("musicGrid"),
-  genreFilters: document.getElementById("genreFilters"),
   singlesGrid: document.getElementById("singlesGrid"),
   albumsGrid: document.getElementById("albumsGrid"),
 
@@ -63,7 +62,6 @@ const elements = {
 const state = {
   music: [],
   filter: "all",
-  genre: "all",
   search: "",
   loading: false,
   catalogConnected: false,
@@ -121,9 +119,16 @@ function showInfo(title, message) {
     elements.infoText.textContent = message;
   }
 
+  const action = getElement("infoAction");
+  if (action) {
+    action.hidden = true;
+    action.disabled = false;
+    action.onclick = null;
+    action.textContent = "Confirm test purchase";
+  }
+
   showModal(elements.infoModal);
 }
-
 
 function setMessage(element, message, isError = false) {
   if (!element) return;
@@ -417,84 +422,6 @@ function setupSalesChartButtons() {
 
 
 /* =========================================
-   DYNAMIC PUBLISHED GENRE FILTERS
-   ========================================= */
-
-function renderGenreFilters() {
-  const container = elements.genreFilters;
-  if (!container) return;
-
-  const genres = new Map();
-
-  state.music.forEach(item => {
-    const genre = safeText(item.genre).trim();
-
-    if (genre) {
-      const key = genre.toLowerCase();
-
-      if (!genres.has(key)) {
-        genres.set(key, genre);
-      }
-    }
-  });
-
-  const availableGenres = [...genres.values()]
-    .sort((a, b) => a.localeCompare(b));
-
-  if (
-    state.genre !== "all" &&
-    !availableGenres.some(
-      genre => genre.toLowerCase() === state.genre.toLowerCase()
-    )
-  ) {
-    state.genre = "all";
-  }
-
-  const fragment = document.createDocumentFragment();
-
-  const options = [
-    { value: "all", label: "All genres" },
-    ...availableGenres.map(genre => ({
-      value: genre,
-      label: genre
-    }))
-  ];
-
-  options.forEach(option => {
-    const button = document.createElement("button");
-
-    button.type = "button";
-    button.className = "genre-chip";
-    button.textContent = option.label;
-    button.dataset.genre = option.value;
-
-    const active =
-      option.value.toLowerCase() === state.genre.toLowerCase();
-
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", String(active));
-
-    fragment.appendChild(button);
-  });
-
-  container.replaceChildren(fragment);
-
-  if (container.dataset.bound !== "true") {
-    container.addEventListener("click", event => {
-      const button = event.target.closest("[data-genre]");
-
-      if (!button || !container.contains(button)) return;
-
-      state.genre = button.dataset.genre;
-
-      renderMusic();
-    });
-
-    container.dataset.bound = "true";
-  }
-}
-
-/* =========================================
    MUSIC FILTERING
    ========================================= */
 
@@ -522,12 +449,7 @@ function getFilteredMusic(filter = "all") {
     const matchesSearch =
       searchableText.includes(query);
 
-    const matchesGenre =
-      state.genre === "all" ||
-      safeText(item.genre).trim().toLowerCase() ===
-        state.genre.toLowerCase();
-
-    return matchesType && matchesSearch && matchesGenre;
+    return matchesType && matchesSearch;
 
   });
 
@@ -673,28 +595,53 @@ function renderGrid(container, music) {
 
 
 function renderMusic() {
-  renderGenreFilters();
 
-  const allMusic = getFilteredMusic(state.filter);
+  const allMusic = getFilteredMusic("all");
+
   const singles = getFilteredMusic("single");
+
   const albums = getFilteredMusic("album");
 
-  renderGrid(elements.grid, allMusic);
-  renderGrid(elements.singlesGrid, singles);
-  renderGrid(elements.albumsGrid, albums);
+
+  renderGrid(
+    elements.grid,
+    allMusic
+  );
+
+
+  renderGrid(
+    elements.singlesGrid,
+    singles
+  );
+
+
+  renderGrid(
+    elements.albumsGrid,
+    albums
+  );
+
 
   if (elements.empty) {
-    elements.empty.hidden = allMusic.length !== 0;
+
+    elements.empty.hidden =
+      allMusic.length !== 0;
 
     if (!state.catalogConnected) {
+
       elements.empty.textContent =
         "The FOGGY music catalogue is not connected yet. Published music will appear here once the backend is ready.";
+
     } else {
+
       elements.empty.textContent =
         "No music matches your search yet.";
+
     }
+
   }
+
 }
+
 
 /* =========================================
    MUSIC FILTER BUTTONS
@@ -756,33 +703,91 @@ if (elements.search) {
 }
 
 
+
 /* =========================================
-   PURCHASE ACTIONS
+   PURCHASE ACTIONS — PAYSTACK
    ========================================= */
 
-document.addEventListener("click", event => {
-
+document.addEventListener("click", async event => {
   const button = event.target.closest("[data-buy]");
-
-  if (!button) return;
-
+  if (!button || button.disabled) return;
 
   const musicId = button.dataset.buy;
-
   const item = state.music.find(
     music => String(music.id) === musicId
   );
 
   if (!item) return;
 
+  // Require a customer session before checkout.
+  if (!state.currentUser) {
+    customerAccountMode = "login";
+    updateCustomerAccountMode();
 
-  showInfo(
-    "Purchase " + item.title,
+    setMessage(
+      elements.accountMessage,
+      "Sign in or create a customer account before purchasing."
+    );
 
-    "Secure checkout is not connected yet. Your payment will only be accepted after FOGGY's payment provider and server-side payment verification have been configured."
-  );
+    showModal(elements.accountModal);
+    return;
+  }
 
+  if (state.currentUser.role !== "customer") {
+    showInfo(
+      "Customer account required",
+      "Please sign in with a customer account to purchase music on FOGGY."
+    );
+    return;
+  }
+
+  button.disabled = true;
+  const originalText = button.textContent;
+  button.textContent = "Preparing checkout...";
+
+  try {
+    const result = await apiRequest("/checkout/create", {
+      method: "POST",
+      body: JSON.stringify({ musicId })
+    });
+
+    if (
+      result.success !== true ||
+      result.provider !== "paystack" ||
+      typeof result.authorizationUrl !== "string"
+    ) {
+      throw new Error(
+        result.message || "Paystack checkout could not be started."
+      );
+    }
+
+    const checkoutUrl = new URL(result.authorizationUrl);
+
+    // Only redirect to Paystack's official hosted checkout.
+    if (
+      checkoutUrl.protocol !== "https:" ||
+      checkoutUrl.hostname !== "checkout.paystack.com"
+    ) {
+      throw new Error("The payment checkout address is invalid.");
+    }
+
+    button.textContent = "Redirecting to Paystack...";
+
+    window.location.assign(checkoutUrl.toString());
+
+  } catch (error) {
+    console.error("FOGGY checkout:", error);
+
+    showInfo(
+      "Checkout unavailable",
+      error.message || "Unable to start payment. Please try again."
+    );
+
+    button.disabled = false;
+    button.textContent = originalText;
+  }
 });
+
 
 
 /* =========================================
@@ -1189,40 +1194,44 @@ if (infoOkay) {
 
 
 /* =========================================
-   FOGGY SIDEBAR NAVIGATION
+   MOBILE NAVIGATION
    ========================================= */
 
-const foggySidebar = document.getElementById("foggySidebar");
-const sidebarLibraryButton = document.getElementById("sidebarLibraryButton");
-const sidebarSignInButton = document.getElementById("sidebarSignInButton");
+if (elements.menu && elements.menuToggle) {
 
-if (sidebarLibraryButton) {
-  sidebarLibraryButton.addEventListener("click", () => {
-    document.getElementById("libraryButton")?.click();
-  });
-}
-
-if (sidebarSignInButton) {
-  sidebarSignInButton.addEventListener("click", () => {
-    document.getElementById("signInButton")?.click();
-  });
-}
-
-if (foggySidebar && elements.menuToggle) {
-  elements.menuToggle.setAttribute("aria-controls", "foggySidebar");
+  elements.menu.id = "mainNavigation";
 
   elements.menuToggle.addEventListener("click", () => {
-    const isOpen = document.body.classList.toggle("sidebar-open");
-    elements.menuToggle.setAttribute("aria-expanded", String(isOpen));
+
+    const isOpen =
+      elements.menu.classList.toggle("open");
+
+    elements.menuToggle.setAttribute(
+      "aria-expanded",
+      String(isOpen)
+    );
+
   });
 
-  foggySidebar.querySelectorAll("a").forEach(link => {
-    link.addEventListener("click", () => {
-      document.body.classList.remove("sidebar-open");
-      elements.menuToggle.setAttribute("aria-expanded", "false");
+
+  elements.menu.querySelectorAll("a")
+    .forEach(link => {
+
+      link.addEventListener("click", () => {
+
+        elements.menu.classList.remove("open");
+
+        elements.menuToggle.setAttribute(
+          "aria-expanded",
+          "false"
+        );
+
+      });
+
     });
-  });
+
 }
+
 
 /* =========================================
    MODAL BACKDROP CLOSING
@@ -1284,9 +1293,50 @@ async function loadCurrentUser() {
   }
 }
 
+
+/* =========================================
+   PAYSTACK PAYMENT RETURN
+   ========================================= */
+
+function handlePaymentReturn() {
+  const url = new URL(window.location.href);
+  const paymentStatus = url.searchParams.get("payment");
+
+  if (!paymentStatus) return;
+
+  // Remove the status from the address bar so refreshing
+  // does not repeatedly show the same notification.
+  url.searchParams.delete("payment");
+
+  window.history.replaceState(
+    {},
+    document.title,
+    url.pathname + url.search + url.hash
+  );
+
+  if (paymentStatus === "success") {
+    showInfo(
+      "Payment successful",
+      "Your Paystack payment has been verified. Your purchased music has been added to your FOGGY library."
+    );
+
+    // Refresh the customer session and any account-dependent UI.
+    loadCurrentUser();
+
+  } else {
+    showInfo(
+      "Payment not completed",
+      "FOGGY could not confirm a successful payment. Your purchase has not been marked as paid. You can try again from the music catalogue."
+    );
+  }
+}
+
+
 /* =========================================
    INITIALISE FOGGY
    ========================================= */
+
+handlePaymentReturn();
 
 renderMusic();
 

@@ -7,6 +7,9 @@ import { handleAuth, getCurrentUser } from "./auth.js";
 import { handleUploads } from "./uploads.js";
 import { handleArtistDashboard } from "./artists.js";
 import { handleAdmin } from "./admin.js";
+import { handleFinance } from "./finance.js";
+import { handlePayments } from "./payments.js";
+import { handlePublicPages } from "./public-pages.js";
 
 export { FoggyRealtime } from "./realtime.js";
 
@@ -61,6 +64,7 @@ async function getMusic(env) {
         INNER JOIN artists
           ON artists.id = music.artist_id
         WHERE music.status = 'published'
+          AND music.verification_status = 'verified'
           AND artists.status = 'active'
         ORDER BY music.created_at DESC
       `)
@@ -100,6 +104,7 @@ async function getPublicArtwork(env, releaseId) {
       INNER JOIN artists a ON a.id = m.artist_id
       WHERE m.id = ?
         AND m.status = 'published'
+        AND m.verification_status = 'verified'
         AND a.status = 'active'
       LIMIT 1
     `).bind(releaseId).first();
@@ -154,21 +159,32 @@ async function getMusicCharts(env) {
     const result = await env.DB
       .prepare(`
         SELECT
-          ms.music_id AS id,
-          ms.type,
-          ms.title,
+          m.id,
+          m.type,
+          m.title,
           m.artist_name AS artist,
           m.artwork_key,
-          ms.total_sales
-        FROM music_sales ms
-        INNER JOIN music m
-          ON m.id = ms.music_id
+          COUNT(p.id) AS total_sales
+        FROM music m
         INNER JOIN artists a
           ON a.id = m.artist_id
-        WHERE ms.status = 'published'
+        LEFT JOIN purchases p
+          ON p.music_id = m.id
+          AND p.payment_status = 'paid'
+          AND p.refunded_at IS NULL
+        WHERE m.status = 'published'
+          AND m.verification_status = 'verified'
           AND a.status = 'active'
-          AND ms.type IN ('single', 'album')
-        ORDER BY ms.total_sales DESC, ms.title COLLATE NOCASE ASC
+          AND m.type IN ('single', 'album')
+        GROUP BY
+          m.id,
+          m.type,
+          m.title,
+          m.artist_name,
+          m.artwork_key
+        ORDER BY
+          total_sales DESC,
+          m.title COLLATE NOCASE ASC
       `)
       .all();
 
@@ -188,7 +204,6 @@ async function getMusicCharts(env) {
       singles: items.filter(item => item.type === "single"),
       albums: items.filter(item => item.type === "album")
     });
-
   } catch (error) {
     console.error("FOGGY sales charts:", error);
 
@@ -250,6 +265,10 @@ if (path === "/api/health" && request.method === "GET") {
   return handleHealth(env);
 }
 
+// Public artist profiles, singles and albums
+const publicPageResponse = await handlePublicPages(request, env);
+if (publicPageResponse) return publicPageResponse;
+
 // Public release artwork
 const artworkMatch = path.match(
   /^\/api\/artwork\/([0-9a-f-]{36})$/i
@@ -264,6 +283,16 @@ const authResponse = await handleAuth(request, env);
 
 if (authResponse) {
   return authResponse;
+}
+
+const paymentResponse = await handlePayments(request, env);
+if (paymentResponse) {
+  return paymentResponse;
+}
+
+const financeResponse = await handleFinance(request, env);
+if (financeResponse) {
+  return financeResponse;
 }
 
 const adminResponse = await handleAdmin(request, env);

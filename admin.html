@@ -63,6 +63,21 @@
     </div>
     <div id="pageMessage" class="notice hidden" role="status"></div>
     <div id="releaseList" class="grid"></div>
+    <section class="panel" style="margin-top:28px">
+      <h2>Finance &amp; withdrawals</h2>
+      <p class="muted">Read-only financial overview. Payout processing is not enabled.</p>
+      <div class="toolbar">
+        <button id="financeRefreshBtn" class="secondary" type="button">Refresh finance</button>
+        <span id="financeUpdated" class="muted"></span>
+      </div>
+      <div id="financeMessage" class="notice hidden" role="status"></div>
+      <div id="financeStats" class="grid">
+        <div class="notice">Finance data has not been loaded.</div>
+      </div>
+      <h2 style="margin-top:25px">Withdrawal requests</h2>
+      <div id="withdrawalStatusList" class="grid"></div>
+      <div id="withdrawalList" style="margin-top:15px"></div>
+    </section>
     <section id="detailPanel" class="panel detail hidden"></section>
   </section>
 </main>

@@ -79,6 +79,81 @@
     });
   }
 
+  function financeMoney(cents) {
+    return new Intl.NumberFormat("en-ZA", {
+      style: "currency", currency: "ZAR"
+    }).format(Number(cents || 0) / 100);
+  }
+
+  async function loadFinance() {
+    const stats = $("financeStats");
+    stats.innerHTML = '<div class="notice">Loading financial records…</div>';
+    $("financeMessage").classList.add("hidden");
+
+    try {
+      const data = await api("/api/admin/finance/overview");
+      const o = data.overview;
+
+      const cards = [
+        ["Active artists", Number(o.artistCount).toLocaleString("en-ZA")],
+        ["Artist lifetime balance", financeMoney(o.artistLifetimeCents)],
+        ["Pending maturity", financeMoney(o.artistPendingCents)],
+        ["Matured artist balance", financeMoney(o.artistMaturedCents)],
+        ["Held funds", financeMoney(o.artistHeldCents)],
+        ["Reserved withdrawals", financeMoney(o.artistReservedCents)],
+        ["Available artist balance", financeMoney(o.artistAvailableCents)],
+        ["Balance shortfall", financeMoney(o.artistBalanceShortfallCents)],
+        ["FOGGY gross commission", financeMoney(o.platformGrossCommissionCents)],
+        ["FOGGY net commission", financeMoney(o.platformNetCommissionCents)]
+      ];
+
+      stats.innerHTML = cards.map(([label, value]) => `
+        <article class="release">
+          <div class="muted">${escapeHTML(label)}</div>
+          <h2 style="margin:8px 0 0">${escapeHTML(value)}</h2>
+        </article>
+      `).join("");
+
+      const statuses = data.withdrawalStatuses || [];
+      $("withdrawalStatusList").innerHTML = statuses.length
+        ? statuses.map(item => `
+            <article class="release">
+              <strong>${escapeHTML(item.status)}</strong>
+              <h2 style="margin:8px 0">${Number(item.request_count).toLocaleString("en-ZA")} requests</h2>
+              <div>${financeMoney(item.amount_cents)}</div>
+            </article>
+          `).join("")
+        : '<div class="notice">No withdrawal requests recorded.</div>';
+
+      const requests = data.withdrawals || [];
+      $("withdrawalList").innerHTML = requests.length
+        ? requests.map(w => `
+            <article class="release" style="margin-bottom:10px">
+              <div class="two">
+                <div>
+                  <strong>${escapeHTML(w.artist_name)}</strong>
+                  <div class="muted">${escapeHTML(w.account_holder_name)}</div>
+                  <div class="muted">${escapeHTML(w.bank_name)} · •••• ${escapeHTML(w.account_last4)}</div>
+                </div>
+                <div>
+                  <strong>${financeMoney(w.amount_cents)}</strong>
+                  <div><span class="tag">${escapeHTML(w.status)}</span></div>
+                  <div class="muted">${escapeHTML(w.requested_at)}</div>
+                </div>
+              </div>
+              ${w.failure_reason ? `<p class="error">${escapeHTML(w.failure_reason)}</p>` : ""}
+            </article>
+          `).join("")
+        : '<div class="notice">No withdrawal requests recorded.</div>';
+
+      $("financeUpdated").textContent = "Updated: " + new Date().toLocaleString("en-ZA");
+    } catch (error) {
+      stats.innerHTML = "";
+      message($("financeMessage"), error.message, "error");
+      if (/sign-in|required|unauthorized/i.test(error.message)) showLogin();
+    }
+  }
+
   async function loadQueue() {
     $("detailPanel").classList.add("hidden");
     $("releaseList").innerHTML = '<div class="panel">Loading submissions…</div>';
@@ -208,7 +283,7 @@
       });
       $("password").value = "";
       showDashboard();
-      await loadQueue();
+      await Promise.all([loadQueue(), loadFinance()]);
     } catch (error) {
       message($("loginMessage"), error.message, "error");
     } finally {
@@ -217,6 +292,7 @@
   });
 
   $("refreshBtn").addEventListener("click", loadQueue);
+  $("financeRefreshBtn").addEventListener("click", loadFinance);
 
   $("logoutBtn").addEventListener("click", async () => {
     try {
@@ -233,7 +309,7 @@
     .then(data => {
       if (data.user?.role === "admin") {
         showDashboard();
-        return loadQueue();
+        return Promise.all([loadQueue(), loadFinance()]);
       }
       showLogin();
     })

@@ -6,6 +6,7 @@ const artistDashboard = document.getElementById("artistDashboard");
 const artistReleaseForm = document.getElementById("artistReleaseForm");
 const artistTrackRows = document.getElementById("artistTrackRows");
 const artistReleaseType = document.getElementById("artistReleaseType");
+let artistPublicProfileUrl = "";
 
 function artistHideDashboard() {
   if (artistDashboard) artistDashboard.hidden = true;
@@ -56,6 +57,9 @@ async function artistLoadDashboard() {
   try {
     const result = await apiRequest("/artist/dashboard");
     const artist = result.artist || {};
+    artistPublicProfileUrl = artist.id
+      ? `${window.location.origin}/artist/${encodeURIComponent(artist.id)}`
+      : "";
     const totals = result.totals || {};
 
     document.getElementById("artistDashboardName").textContent =
@@ -80,12 +84,112 @@ async function artistLoadDashboard() {
       artistFormatMoney(totals.earningsCents);
 
     artistRenderReleases(result.releases || []);
+    await artistLoadWallet();
   } catch (error) {
     if (list) {
       list.textContent = "Could not load releases. Please refresh.";
     }
     console.error("FOGGY artist dashboard:", error);
   }
+}
+
+
+async function artistLoadWallet() {
+  const message = document.getElementById("artistWalletMessage");
+  const ledger = document.getElementById("artistWalletLedger");
+  if (!message || !ledger) return;
+
+  message.textContent = "Loading wallet...";
+  try {
+    const [summaryResponse, ledgerResponse] = await Promise.all([
+      fetch("/api/artist/finance/summary", { credentials: "same-origin" }),
+      fetch("/api/artist/finance/ledger?limit=10", { credentials: "same-origin" })
+    ]);
+
+    const summaryData = await summaryResponse.json();
+    const ledgerData = await ledgerResponse.json();
+
+    if (!summaryResponse.ok || !summaryData.success) {
+      throw new Error(summaryData.message || "Wallet summary could not be loaded.");
+    }
+    if (!ledgerResponse.ok || !ledgerData.success) {
+      throw new Error(ledgerData.message || "Wallet activity could not be loaded.");
+    }
+
+    const summary = summaryData.summary || {};
+    const money = cents => artistFormatMoney(cents);
+
+    document.getElementById("walletLifetime").textContent = money(summary.lifetimeBalanceCents);
+    document.getElementById("walletAvailable").textContent = money(summary.availableCents);
+    document.getElementById("walletPending").textContent = money(summary.pendingMaturityCents);
+    document.getElementById("walletHeld").textContent = money(summary.heldCents);
+    document.getElementById("walletReserved").textContent = money(summary.reservedCents);
+
+    const entries = ledgerData.entries || [];
+    ledger.replaceChildren();
+
+    if (!entries.length) {
+      const empty = document.createElement("p");
+      empty.textContent = "No wallet transactions yet.";
+      ledger.appendChild(empty);
+    } else {
+      for (const entry of entries) {
+        const row = document.createElement("article");
+        row.className = "artist-release-card";
+
+        const title = document.createElement("strong");
+        title.textContent = String(entry.description || entry.entry_type || "Wallet transaction");
+
+        const amount = document.createElement("p");
+        const debit = ["refund_debit", "withdrawal_debit", "adjustment_debit", "chargeback_debit"].includes(entry.entry_type);
+        amount.textContent = `${debit ? "−" : "+"}${money(entry.amount_cents)}`;
+
+        const date = document.createElement("small");
+        date.textContent = entry.created_at ? new Date(entry.created_at + (entry.created_at.endsWith("Z") ? "" : "Z")).toLocaleString("en-ZA") : "";
+
+        row.append(title, amount, date);
+        ledger.appendChild(row);
+      }
+    }
+
+    message.textContent = summary.withdrawalsEnabled
+      ? "Wallet loaded."
+      : "Wallet loaded. Withdrawals are not enabled yet.";
+  } catch (error) {
+    message.textContent = error.message || "Could not load your wallet.";
+    ledger.textContent = "Wallet activity is temporarily unavailable.";
+    console.error("FOGGY wallet:", error);
+  }
+}
+
+async function artistSharePublicLink(link, title) {
+  try {
+    if (navigator.share) {
+      await navigator.share({ title, text: `Listen on FOGGY: ${title}`, url: link });
+      return;
+    }
+
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(link);
+      artistSetMessage("Public link copied.");
+      return;
+    }
+
+    window.prompt("Copy your FOGGY public link:", link);
+  } catch (error) {
+    if (error?.name !== "AbortError") {
+      window.prompt("Copy your FOGGY public link:", link);
+    }
+  }
+}
+
+function artistShareProfile() {
+  if (!artistPublicProfileUrl) {
+    artistSetMessage("Your public profile link is not available yet.", true);
+    return;
+  }
+
+  artistSharePublicLink(artistPublicProfileUrl, "FOGGY artist profile");
 }
 
 function artistRenderReleases(releases) {
@@ -122,6 +226,19 @@ function artistRenderReleases(releases) {
       `Sales: ${release.total_sales || 0} · Earnings: ${artistFormatMoney(release.earnings_cents)}`;
 
     card.append(heading, details, status, sales);
+
+    if (release.status === "published" && release.id) {
+      const shareButton = document.createElement("button");
+      shareButton.type = "button";
+      shareButton.className = "artist-share-button";
+      shareButton.textContent = "Share release";
+      shareButton.addEventListener("click", () => {
+        const route = release.type === "album" ? "album" : "music";
+        const link = `${window.location.origin}/${route}/${encodeURIComponent(release.id)}`;
+        artistSharePublicLink(link, release.title || "FOGGY release");
+      });
+      card.appendChild(shareButton);
+    }
 
     if (release.rejection_reason) {
       const reason = document.createElement("p");
@@ -492,3 +609,5 @@ if (artistReleaseForm) {
     }
   });
 }
+
+document.getElementById("artistWalletRefresh")?.addEventListener("click", artistLoadWallet);
